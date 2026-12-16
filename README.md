@@ -27,3 +27,13 @@ Quan-ly-tap-hoa/
 │   ├── util/               # Kết nối CSDL (DatabaseConnection)
 │   └── Main.java           # Menu chương trình chính
 └── db.properties.example   # File mẫu cấu hình kết nối SQL Server
+```
+## Cách chạy chương trình
+1. Mở SSMS, chạy file `database/schema.sql` rồi chạy tiếp `database/seed_data.sql`.
+2. **Quan trọng:** Tìm file `db.properties.example`, xóa đuôi `.example` để đổi tên thành `db.properties` (chương trình bắt buộc đọc file này để kết nối CSDL), sau đó mở lên và chỉnh lại chuỗi kết nối cho đúng với SQL Server trên máy của bạn.
+3. Mở PowerShell tại thư mục dự án, biên dịch và chạy:
+```powershell
+chcp 65001
+javac -encoding UTF-8 -d out src\model\*.java src\util\*.java src\dao\*.java src\Main.java
+java -cp "out;lib/*" Main
+```
