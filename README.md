@@ -37,13 +37,17 @@
 
 ## Cấu trúc dự án
 
-* `database/` — Kịch bản SQL tạo bảng và dữ liệu mẫu
-* `lib/` — Thư viện driver Microsoft JDBC cho SQL Server
-* `src/model/` — Các lớp thực thể (SanPham, NhanVien, HoaDon...)
-* `src/dao/` — Truy xuất dữ liệu SQL Server (JDBC)
-* `src/util/` — Tiện ích kết nối cơ sở dữ liệu (DBConnection)
-* `src/ui/` — Giao diện người dùng Java Swing (MainFrame)
-* `src/Main.java` — Điểm khởi chạy ứng dụng Desktop
-* `db.properties.example` — Tệp mẫu cấu hình kết nối SQL Server
-* `RunApp.bat` — Tệp biên dịch và chạy nhanh ứng dụng trên Windows
-* `README.md` — Tài liệu hướng dẫn dự án
+```text
+Quan-ly-tap-hoa/
+├── database/               # Kịch bản SQL tạo bảng và dữ liệu mẫu
+├── lib/                    # Thư viện driver Microsoft JDBC cho SQL Server
+├── src/
+│   ├── model/              # Các lớp thực thể (SanPham, NhanVien, HoaDon...)
+│   ├── dao/                # Truy xuất dữ liệu SQL Server (JDBC)
+│   ├── util/               # Tiện ích kết nối cơ sở dữ liệu (DBConnection)
+│   ├── ui/                 # Giao diện người dùng Java Swing (MainFrame)
+│   └── Main.java           # Điểm khởi chạy ứng dụng Desktop
+├── db.properties.example   # Tệp mẫu cấu hình kết nối SQL Server
+├── RunApp.bat              # Tệp biên dịch và chạy nhanh ứng dụng trên Windows
+└── README.md               # Tài liệu hướng dẫn dự án
+```
