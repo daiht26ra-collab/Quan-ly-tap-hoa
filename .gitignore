@@ -34,3 +34,9 @@ db.properties
 .vscode/
 out/
 *.dll
+
+out/
+build_input/
+release/
+*.jar
+*.zip
