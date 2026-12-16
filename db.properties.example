@@ -1,0 +1,3 @@
+url=jdbc:sqlserver://localhost:1433;databaseName=quan_ly_tap_hoa;integratedSecurity=true;encrypt=true;trustServerCertificate=true
+user=
+password=
