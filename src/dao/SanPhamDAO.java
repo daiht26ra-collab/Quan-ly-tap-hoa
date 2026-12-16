@@ -7,12 +7,13 @@ import model.ThucPham;
 import util.DatabaseConnection;
 
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -138,7 +139,6 @@ public class SanPhamDAO {
 
     // --- HAM HO TRO NOI BO (HELPER) ---
 
-    // Chuyen 1 dong du lieu SQL thanh dung doi tuong lop con Java (Da hinh)
     private SanPham mapRowToSanPham(ResultSet rs) throws SQLException {
         String maSP = rs.getString("ma_sp");
         String tenSP = rs.getString("ten_sp");
@@ -149,8 +149,8 @@ public class SanPhamDAO {
 
         switch (loai) {
             case "THUC_PHAM":
-                Date sqlDate = rs.getDate("han_su_dung");
-                LocalDate hanSuDung = (sqlDate != null) ? sqlDate.toLocalDate() : null;
+                String rawDate = rs.getString("han_su_dung");
+                LocalDate hanSuDung = parseLocalDate(rawDate);
                 return new ThucPham(maSP, tenSP, gia, soLuongTon, donViTinh, hanSuDung);
 
             case "DO_GIA_DUNG":
@@ -166,27 +166,41 @@ public class SanPhamDAO {
         }
     }
 
-    // Gan tham so cot 'loai' va 3 cot rieng biet dua tren kieu thuc te cua object SanPham
+    private LocalDate parseLocalDate(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.matches("\\d+")) {
+            long millis = Long.parseLong(trimmed);
+            return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        if (trimmed.length() >= 10) {
+            return LocalDate.parse(trimmed.substring(0, 10));
+        }
+        return LocalDate.parse(trimmed);
+    }
+
     private void setSubclassParameters(PreparedStatement ps, SanPham sp, int startIndex) throws SQLException {
         if (sp instanceof ThucPham tp) {
             ps.setString(startIndex, "THUC_PHAM");
             if (tp.getHanSuDung() != null) {
-                ps.setDate(startIndex + 1, Date.valueOf(tp.getHanSuDung()));
+                ps.setString(startIndex + 1, tp.getHanSuDung().toString());
             } else {
-                ps.setNull(startIndex + 1, Types.DATE);
+                ps.setNull(startIndex + 1, Types.VARCHAR);
             }
             ps.setNull(startIndex + 2, Types.INTEGER);
             ps.setNull(startIndex + 3, Types.INTEGER);
 
         } else if (sp instanceof DoGiaDung dgd) {
             ps.setString(startIndex, "DO_GIA_DUNG");
-            ps.setNull(startIndex + 1, Types.DATE);
+            ps.setNull(startIndex + 1, Types.VARCHAR);
             ps.setInt(startIndex + 2, dgd.getThoiGianBaoHanh());
             ps.setNull(startIndex + 3, Types.INTEGER);
 
         } else if (sp instanceof NuocGiaiKhat ngk) {
             ps.setString(startIndex, "NUOC_GIAI_KHAT");
-            ps.setNull(startIndex + 1, Types.DATE);
+            ps.setNull(startIndex + 1, Types.VARCHAR);
             ps.setNull(startIndex + 2, Types.INTEGER);
             ps.setInt(startIndex + 3, (int) Math.round(ngk.getDungTich()));
 
