@@ -35,5 +35,5 @@ Quan-ly-tap-hoa/
 ```powershell
 chcp 65001
 javac -encoding UTF-8 -d out src\model\*.java src\util\*.java src\dao\*.java src\Main.java
-java -cp "out;lib/*" Main
+java --enable-native-access=ALL-UNNAMED "-Dfile.encoding=UTF-8" -cp "out;lib/*" Main
 ```
