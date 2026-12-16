@@ -99,7 +99,7 @@ public class ThongKeDAO {
         String sql = "SELECT ma_sp, ten_sp, so_luong_ton, don_vi_tinh, han_su_dung " +
                      "FROM san_pham " +
                      "WHERE loai = 'THUC_PHAM' AND han_su_dung IS NOT NULL " +
-                     "  AND han_su_dung <= DATEADD(DAY, ?, CAST(GETDATE() AS DATE)) " +
+                     "  AND han_su_dung <= date('now', 'localtime', '+' || ? || ' days') " +
                      "ORDER BY han_su_dung ASC";
 
         try (Connection conn = DatabaseConnection.getConnection();
