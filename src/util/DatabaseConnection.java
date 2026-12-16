@@ -36,13 +36,14 @@ public class DatabaseConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        Connection conn = (user == null || user.isEmpty())
-                ? DriverManager.getConnection(url)
-                : DriverManager.getConnection(url, user, password);
-        try (Statement stmt = conn.createStatement()) {
-            stmt.execute("PRAGMA foreign_keys = ON;");
+        Properties sqliteProps = new Properties();
+        sqliteProps.setProperty("date_string_format", "yyyy-MM-dd");
+        sqliteProps.setProperty("foreign_keys", "true");
+        if (user != null && !user.isEmpty()) {
+            sqliteProps.setProperty("user", user);
+            sqliteProps.setProperty("password", password);
         }
-        return conn;
+        return DriverManager.getConnection(url, sqliteProps);
     }
 
     public static void initDatabase() {
@@ -134,17 +135,6 @@ public class DatabaseConnection {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-        }
-    }
-
-    public static void main(String[] args) {
-        initDatabase();
-        try (Connection conn = getConnection()) {
-            if (conn != null && !conn.isClosed()) {
-                System.out.println("KET NOI SQLITE THANH CONG!");
-            }
-        } catch (SQLException e) {
-            System.err.println("Ket noi that bai: " + e.getMessage());
         }
     }
 }

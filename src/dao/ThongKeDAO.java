@@ -59,9 +59,9 @@ public class ThongKeDAO {
                     String line = String.format("#%d | %-10s | %-28s | Da ban: %4d %-6s | Doanh thu: %12.0f VND",
                             rank++,
                             rs.getString("ma_sp"),
-                            rs.getNString("ten_sp"),
+                            rs.getString("ten_sp"),
                             rs.getInt("tong_ban"),
-                            rs.getNString("don_vi_tinh"),
+                            rs.getString("don_vi_tinh"),
                             rs.getDouble("doanh_thu"));
                     ketQua.add(line);
                 }
@@ -84,9 +84,9 @@ public class ThongKeDAO {
                 while (rs.next()) {
                     ketQua.add(String.format("%-10s | %-30s | Ton kho: %3d %s",
                             rs.getString("ma_sp"),
-                            rs.getNString("ten_sp"),
+                            rs.getString("ten_sp"),
                             rs.getInt("so_luong_ton"),
-                            rs.getNString("don_vi_tinh")));
+                            rs.getString("don_vi_tinh")));
                 }
             }
         }
@@ -113,9 +113,9 @@ public class ThongKeDAO {
                     String trangThai = hsd.isBefore(homNay) ? "DA HET HAN!" : "Sap het han";
                     ketQua.add(String.format("%-10s | %-28s | Ton: %3d %-5s | HSD: %s (%s)",
                             rs.getString("ma_sp"),
-                            rs.getNString("ten_sp"),
+                            rs.getString("ten_sp"),
                             rs.getInt("so_luong_ton"),
-                            rs.getNString("don_vi_tinh"),
+                            rs.getString("don_vi_tinh"),
                             hsd,
                             trangThai));
                 }

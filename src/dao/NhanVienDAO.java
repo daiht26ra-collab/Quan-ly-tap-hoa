@@ -54,7 +54,7 @@ public class NhanVienDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setNString(1, "%" + keyword + "%");
+            ps.setString(1, "%" + keyword + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ketQua.add(mapRowToNhanVien(rs));
@@ -73,9 +73,9 @@ public class NhanVienDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, nv.getMaNV());
-            ps.setNString(2, nv.getHoTen());
+            ps.setString(2, nv.getHoTen());
             ps.setString(3, nv.getSoDienThoai());
-            ps.setNString(4, nv.getChucVu());
+            ps.setString(4, nv.getChucVu());
             ps.setDouble(5, nv.getLuong());
 
             return ps.executeUpdate() > 0;
@@ -90,9 +90,9 @@ public class NhanVienDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setNString(1, nv.getHoTen());
+            ps.setString(1, nv.getHoTen());
             ps.setString(2, nv.getSoDienThoai());
-            ps.setNString(3, nv.getChucVu());
+            ps.setString(3, nv.getChucVu());
             ps.setDouble(4, nv.getLuong());
             ps.setString(5, nv.getMaNV());
 
@@ -116,9 +116,9 @@ public class NhanVienDAO {
 
     private NhanVien mapRowToNhanVien(ResultSet rs) throws SQLException {
         String maNV = rs.getString("ma_nv");
-        String hoTen = rs.getNString("ho_ten");
+        String hoTen = rs.getString("ho_ten");
         String soDienThoai = rs.getString("so_dien_thoai");
-        String chucVu = rs.getNString("chuc_vu");
+        String chucVu = rs.getString("chuc_vu");
         double luong = rs.getDouble("luong");
 
         return new NhanVien(maNV, hoTen, soDienThoai, chucVu, luong);

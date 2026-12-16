@@ -63,7 +63,7 @@ public class SanPhamDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setNString(1, "%" + keyword + "%");
+            ps.setString(1, "%" + keyword + "%");
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ketQua.add(mapRowToSanPham(rs));
@@ -82,10 +82,10 @@ public class SanPhamDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, sp.getMaSP());
-            ps.setNString(2, sp.getTenSP());
+            ps.setString(2, sp.getTenSP());
             ps.setDouble(3, sp.getGia());
             ps.setInt(4, sp.getSoLuongTon());
-            ps.setNString(5, sp.getDonViTinh());
+            ps.setString(5, sp.getDonViTinh());
             setSubclassParameters(ps, sp, 6);
 
             return ps.executeUpdate() > 0;
@@ -100,10 +100,10 @@ public class SanPhamDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setNString(1, sp.getTenSP());
+            ps.setString(1, sp.getTenSP());
             ps.setDouble(2, sp.getGia());
             ps.setInt(3, sp.getSoLuongTon());
-            ps.setNString(4, sp.getDonViTinh());
+            ps.setString(4, sp.getDonViTinh());
             setSubclassParameters(ps, sp, 5);
             ps.setString(9, sp.getMaSP());
 
@@ -141,10 +141,10 @@ public class SanPhamDAO {
     // Chuyen 1 dong du lieu SQL thanh dung doi tuong lop con Java (Da hinh)
     private SanPham mapRowToSanPham(ResultSet rs) throws SQLException {
         String maSP = rs.getString("ma_sp");
-        String tenSP = rs.getNString("ten_sp");
+        String tenSP = rs.getString("ten_sp");
         double gia = rs.getDouble("gia");
         int soLuongTon = rs.getInt("so_luong_ton");
-        String donViTinh = rs.getNString("don_vi_tinh");
+        String donViTinh = rs.getString("don_vi_tinh");
         String loai = rs.getString("loai");
 
         switch (loai) {
