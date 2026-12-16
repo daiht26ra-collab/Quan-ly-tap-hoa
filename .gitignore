@@ -40,4 +40,9 @@ build_input/
 release/
 *.jar
 *.zip
-nout/nbuild_input/nrelease/n*.jarn*.zip
+
+out/
+build_input/
+release/
+*.jar
+*.zip
