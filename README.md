@@ -34,6 +34,7 @@ Quan-ly-tap-hoa/
 3. Mở PowerShell tại thư mục dự án, biên dịch và chạy:
 ```powershell
 chcp 65001
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 javac -encoding UTF-8 -d out src\model\*.java src\util\*.java src\dao\*.java src\Main.java
-java --enable-native-access=ALL-UNNAMED "-Dfile.encoding=UTF-8" -cp "out;lib/*" Main
+java --enable-native-access=ALL-UNNAMED "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp "out;lib/*" Main
 ```
