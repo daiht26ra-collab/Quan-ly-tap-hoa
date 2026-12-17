@@ -10,20 +10,22 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class HoaDonDAO {
 
+    private static final DateTimeFormatter SQLITE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private final NhanVienDAO nhanVienDAO = new NhanVienDAO();
     private final SanPhamDAO sanPhamDAO = new SanPhamDAO();
 
     /**
      * Luu hoa don moi kem danh sach chi tiet va tu dong tru ton kho.
-     * Su dung JDBC Transaction (setAutoCommit = false) de dam bao tinh toan ven du lieu:
-     * Neu het ton kho hoac loi bat ky buoc nao -> rollback toan bo!
+     * Su dung JDBC Transaction (setAutoCommit = false) de dam bao tinh toan ven du lieu.
      */
     public boolean insertHoaDon(HoaDon hoaDon) throws SQLException {
         if (hoaDon == null || hoaDon.getDanhSachChiTiet() == null || hoaDon.getDanhSachChiTiet().isEmpty()) {
@@ -38,14 +40,13 @@ public class HoaDonDAO {
         Connection conn = null;
         try {
             conn = DatabaseConnection.getConnection();
-            // Bat dau Transaction
             conn.setAutoCommit(false);
 
-            // 1. Luu thong tin chung cua Hoa Don
+            // 1. Luu thong tin chung cua Hoa Don (luu dang chuoi ISO yyyy-MM-dd HH:mm:ss)
             try (PreparedStatement psHD = conn.prepareStatement(sqlInsertHD)) {
                 psHD.setString(1, hoaDon.getMaHD());
                 LocalDateTime ngayLap = (hoaDon.getNgayLap() != null) ? hoaDon.getNgayLap() : LocalDateTime.now();
-                psHD.setTimestamp(2, Timestamp.valueOf(ngayLap));
+                psHD.setString(2, ngayLap.format(SQLITE_FORMATTER));
                 psHD.setString(3, hoaDon.getNhanVien().getMaNV());
                 psHD.executeUpdate();
             }
@@ -58,7 +59,7 @@ public class HoaDonDAO {
                     String maSP = ct.getSanPham().getMaSP();
                     int soLuongMua = ct.getSoLuong();
 
-                    // 2a. Tru ton kho truoc (neu ton kho khong du se tra ve 0 dong bi anh huong)
+                    // 2a. Tru ton kho truoc
                     psKho.setInt(1, soLuongMua);
                     psKho.setString(2, maSP);
                     psKho.setInt(3, soLuongMua);
@@ -76,12 +77,10 @@ public class HoaDonDAO {
                 }
             }
 
-            // Thanh cong tat ca -> Xac nhan luu vinh vien vao SQL Server
             conn.commit();
             return true;
 
         } catch (SQLException e) {
-            // Co loi -> Huy bo toan bo thay doi de tranh lech kho
             if (conn != null) {
                 try {
                     conn.rollback();
@@ -116,8 +115,7 @@ public class HoaDonDAO {
                     return null;
                 }
 
-                Timestamp ts = rsHD.getTimestamp("ngay_lap");
-                LocalDateTime ngayLap = (ts != null) ? ts.toLocalDateTime() : LocalDateTime.now();
+                LocalDateTime ngayLap = parseLocalDateTime(rsHD.getString("ngay_lap"));
                 String maNV = rsHD.getString("ma_nv");
                 NhanVien nv = nhanVienDAO.findById(maNV);
 
@@ -164,7 +162,7 @@ public class HoaDonDAO {
         return danhSach;
     }
 
-    // Xoa hoa don (ON DELETE CASCADE trong SQL Server se tu xoa chi_tiet_hoa_don)
+    // Xoa hoa don (ON DELETE CASCADE tu xoa chi_tiet_hoa_don)
     public boolean delete(String maHD) throws SQLException {
         String sql = "DELETE FROM hoa_don WHERE ma_hd = ?";
 
@@ -174,5 +172,21 @@ public class HoaDonDAO {
             ps.setString(1, maHD);
             return ps.executeUpdate() > 0;
         }
+    }
+
+    private LocalDateTime parseLocalDateTime(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return LocalDateTime.now();
+        }
+        String trimmed = raw.trim();
+        if (trimmed.matches("\\d+")) {
+            long millis = Long.parseLong(trimmed);
+            return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDateTime();
+        }
+        String normalized = trimmed.replace('T', ' ');
+        if (normalized.length() >= 19) {
+            return LocalDateTime.parse(normalized.substring(0, 19), SQLITE_FORMATTER);
+        }
+        return LocalDateTime.now();
     }
 }
