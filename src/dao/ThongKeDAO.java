@@ -3,11 +3,12 @@ package dao;
 import util.DatabaseConnection;
 
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,13 +20,13 @@ public class ThongKeDAO {
                      "       COALESCE(SUM(ct.so_luong * ct.don_gia), 0) AS tong_doanh_thu " +
                      "FROM hoa_don hd " +
                      "LEFT JOIN chi_tiet_hoa_don ct ON hd.ma_hd = ct.ma_hd " +
-                     "WHERE CAST(hd.ngay_lap AS DATE) BETWEEN ? AND ?";
+                     "WHERE date(hd.ngay_lap) BETWEEN ? AND ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setDate(1, Date.valueOf(tuNgay));
-            ps.setDate(2, Date.valueOf(denNgay));
+            ps.setString(1, tuNgay.toString());
+            ps.setString(2, denNgay.toString());
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -41,13 +42,14 @@ public class ThongKeDAO {
     // 2. Top N san pham ban chay nhat
     public List<String> getTopSanPhamBanChay(int topN) throws SQLException {
         List<String> ketQua = new ArrayList<>();
-        String sql = "SELECT TOP (?) sp.ma_sp, sp.ten_sp, sp.don_vi_tinh, " +
+        String sql = "SELECT sp.ma_sp, sp.ten_sp, sp.don_vi_tinh, " +
                      "       SUM(ct.so_luong) AS tong_ban, " +
                      "       SUM(ct.so_luong * ct.don_gia) AS doanh_thu " +
                      "FROM chi_tiet_hoa_don ct " +
                      "JOIN san_pham sp ON ct.ma_sp = sp.ma_sp " +
                      "GROUP BY sp.ma_sp, sp.ten_sp, sp.don_vi_tinh " +
-                     "ORDER BY tong_ban DESC, doanh_thu DESC";
+                     "ORDER BY tong_ban DESC, doanh_thu DESC " +
+                     "LIMIT ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -99,8 +101,8 @@ public class ThongKeDAO {
         String sql = "SELECT ma_sp, ten_sp, so_luong_ton, don_vi_tinh, han_su_dung " +
                      "FROM san_pham " +
                      "WHERE loai = 'THUC_PHAM' AND han_su_dung IS NOT NULL " +
-                     "  AND han_su_dung <= date('now', 'localtime', '+' || ? || ' days') " +
-                     "ORDER BY han_su_dung ASC";
+                     "  AND date(han_su_dung) <= date('now', 'localtime', '+' || ? || ' days') " +
+                     "ORDER BY date(han_su_dung) ASC";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -109,7 +111,8 @@ public class ThongKeDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 LocalDate homNay = LocalDate.now();
                 while (rs.next()) {
-                    LocalDate hsd = rs.getDate("han_su_dung").toLocalDate();
+                    LocalDate hsd = parseLocalDate(rs.getString("han_su_dung"));
+                    if (hsd == null) continue;
                     String trangThai = hsd.isBefore(homNay) ? "DA HET HAN!" : "Sap het han";
                     ketQua.add(String.format("%-10s | %-28s | Ton: %3d %-5s | HSD: %s (%s)",
                             rs.getString("ma_sp"),
@@ -122,5 +125,20 @@ public class ThongKeDAO {
             }
         }
         return ketQua;
+    }
+
+    private LocalDate parseLocalDate(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.matches("\\d+")) {
+            long millis = Long.parseLong(trimmed);
+            return Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        if (trimmed.length() >= 10) {
+            return LocalDate.parse(trimmed.substring(0, 10));
+        }
+        return LocalDate.parse(trimmed);
     }
 }
