@@ -25,3 +25,11 @@
 * `src/`: Mã nguồn Java (`Main.java`, `model/`, `dao/`, `ui/`, `util/`).
 * `lib/`: Thư viện trình điều khiển kết nối cơ sở dữ liệu (`sqlite-jdbc-3.55.0.0.jar`).
 * `database/`: Kịch bản khởi tạo bảng và dữ liệu mẫu tham khảo.
+
+## 📝 Lịch sử phiên bản (Changelog)
+
+### v1.1.1 (20/12/2026)
+- **Tính năng mới:** Thêm menu **Hệ thống** hỗ trợ **Sao lưu & Khôi phục** cơ sở dữ liệu (`.db`) trực tiếp trên ứng dụng.
+- **Sửa lỗi xóa sản phẩm:** Áp dụng cơ chế **xóa mềm** (`TrangThai`) giúp xử lý dứt điểm lỗi khóa ngoại (`FOREIGN KEY constraint failed`) khi xóa sản phẩm đã từng bán hoặc tồn kho bằng 0, đồng thời giữ nguyên lịch sử hóa đơn cũ.
+- **Tương thích ngược:** Tự động kiểm tra và bổ sung cột `TrangThai` khi mở ứng dụng để chạy ổn định với các file dữ liệu `.db` cũ sau khi khôi phục.
+- **Giao diện:** Sửa lỗi cắt chữ trên nút **THANH TOÁN** tại màn hình bán hàng.
