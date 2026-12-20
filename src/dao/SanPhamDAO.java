@@ -21,9 +21,10 @@ public class SanPhamDAO {
 
     // 1. Lay toan bo danh sach san pham
     public List<SanPham> getAll() throws SQLException {
+        try (Connection cInit = DatabaseConnection.getConnection()) { damBaoCotTrangThai(cInit); }
         List<SanPham> danhSach = new ArrayList<>();
         String sql = "SELECT ma_sp, ten_sp, gia, so_luong_ton, don_vi_tinh, loai, " +
-                     "han_su_dung, bao_hanh_thang, dung_tich_ml FROM san_pham ORDER BY ma_sp";
+                     "han_su_dung, bao_hanh_thang, dung_tich_ml FROM san_pham WHERE TrangThai = 1 OR TrangThai IS NULL ORDER BY ma_sp";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -127,7 +128,7 @@ public class SanPhamDAO {
 
     // 7. Xoa san pham theo ma
     public boolean delete(String maSP) throws SQLException {
-        String sql = "DELETE FROM san_pham WHERE ma_sp = ?";
+        String sql = "UPDATE san_pham SET TrangThai = 0 WHERE ma_sp = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -208,4 +209,15 @@ public class SanPhamDAO {
             throw new SQLException("Lop con SanPham khong duoc ho tro: " + sp.getClass().getName());
         }
     }
+private static boolean daKiemTraCotTrangThai = false;
+
+public void damBaoCotTrangThai(java.sql.Connection conn) {
+    if (daKiemTraCotTrangThai) return;
+    try (java.sql.Statement stmt = conn.createStatement()) {
+        stmt.execute("ALTER TABLE san_pham ADD COLUMN TrangThai INTEGER DEFAULT 1");
+    } catch (java.sql.SQLException ignored) {
+        // Cột TrangThai đã tồn tại -> bỏ qua
+    }
+    daKiemTraCotTrangThai = true;
+}
 }

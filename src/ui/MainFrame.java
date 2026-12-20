@@ -1,4 +1,8 @@
 package ui;
+import util.DatabaseBackupUtil;
+
+import javax.swing.ImageIcon;
+import java.net.URL;
 
 import dao.HoaDonDAO;
 import dao.NhanVienDAO;
@@ -58,10 +62,15 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("HỆ THỐNG QUẢN LÝ BÁN HÀNG CỬA HÀNG TẠP HÓA");
+URL iconURL = getClass().getResource("/resources/app_icon.png");
+if (iconURL != null) {
+    ImageIcon icon = new ImageIcon(iconURL);
+    setIconImage(icon.getImage());
+}
         setSize(1120, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-
+        setJMenuBar(createBackupMenuBar());
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
@@ -155,7 +164,7 @@ public class MainFrame extends JFrame {
             }
         });
 
-        JButton btnThanhToan = new JButton("THANH TOÁN & LƯU HÓA ĐƠN");
+        JButton btnThanhToan = new JButton("THANH TOÁN");
         btnThanhToan.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnThanhToan.setBackground(new Color(40, 167, 69));
         btnThanhToan.setOpaque(true); btnThanhToan.setBorderPainted(false); btnThanhToan.setForeground(Color.WHITE);
@@ -697,4 +706,74 @@ public class MainFrame extends JFrame {
     private void showError(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Thông báo lỗi", JOptionPane.ERROR_MESSAGE);
     }
-}
+private javax.swing.JMenuBar createBackupMenuBar() {
+        javax.swing.JMenuBar menuBar = new javax.swing.JMenuBar();
+        javax.swing.JMenu menuSystem = new javax.swing.JMenu("Hệ thống");
+
+        javax.swing.JMenuItem itemBackup = new javax.swing.JMenuItem("Sao lưu dữ liệu (.db)...");
+        javax.swing.JMenuItem itemRestore = new javax.swing.JMenuItem("Khôi phục dữ liệu (.db)...");
+
+        itemBackup.addActionListener(e -> handleBackup());
+        itemRestore.addActionListener(e -> handleRestore());
+
+        menuSystem.add(itemBackup);
+        menuSystem.add(itemRestore);
+        menuBar.add(menuSystem);
+        return menuBar;
+    }
+
+    private void handleBackup() {
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setDialogTitle("Chọn nơi lưu bản sao lưu CSDL");
+        String defaultName = "backup_taphoa_" +
+                java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")) + ".db";
+        chooser.setSelectedFile(new java.io.File(defaultName));
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("SQLite Database (*.db)", "db"));
+
+        if (chooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+            java.io.File dest = chooser.getSelectedFile();
+            if (!dest.getName().toLowerCase().endsWith(".db")) {
+                dest = new java.io.File(dest.getAbsolutePath() + ".db");
+            }
+            try {
+                DatabaseBackupUtil.backupDatabase(dest);
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Sao lưu thành công!\nĐã lưu tại: " + dest.getAbsolutePath(),
+                        "Thành công", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Lỗi sao lưu: " + ex.getMessage(),
+                        "Lỗi", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void handleRestore() {
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Khôi phục sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại.\n" +
+                "(Hệ thống tự động tạo bản dự phòng .bak trước khi ghi đè)\n\n" +
+                "Bạn có chắc chắn muốn tiếp tục?",
+                "Xác nhận khôi phục",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+
+        if (confirm != javax.swing.JOptionPane.YES_OPTION) return;
+
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setDialogTitle("Chọn file sao lưu (.db) để khôi phục");
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("SQLite Database (*.db)", "db"));
+
+        if (chooser.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
+            try {
+                java.nio.file.Path bakPath = DatabaseBackupUtil.restoreDatabase(chooser.getSelectedFile());
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Khôi phục thành công!\nBản dự phòng cũ lưu tại: " + bakPath.toAbsolutePath() +
+                        "\n\nVui lòng KHỞI ĐỘNG LẠI ứng dụng.",
+                        "Hoàn tất", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Lỗi khôi phục: " + ex.getMessage(),
+                        "Lỗi", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }}
