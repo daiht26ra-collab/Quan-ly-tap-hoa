@@ -7,6 +7,7 @@
 2. **Quản lý Sản phẩm:** Thêm, sửa, xóa, tìm kiếm theo 3 nhóm hàng (`THUC_PHAM`, `DO_GIA_DUNG`, `NUOC_GIAI_KHAT`) kèm thuộc tính đặc thù (hạn sử dụng, thời gian bảo hành, dung tích).
 3. **Quản lý Nhân viên:** Quản lý thông tin hồ sơ, chức vụ và mức lương nhân viên.
 4. **Báo cáo & Tra cứu Hóa đơn:** Thống kê doanh thu, Top 5 sản phẩm bán chạy nhất, cảnh báo sản phẩm sắp hết hạn và tra cứu chi tiết từng hóa đơn.
+5. **Hệ thống (Sao lưu & Khôi phục):** Cho phép sao lưu và khôi phục trực tiếp tệp cơ sở dữ liệu (`qltaphoa.db`) ngay trên giao diện, kèm cơ chế tự động tương thích ngược với dữ liệu cũ.
 
 ## 📥 Hướng dẫn sử dụng
 
